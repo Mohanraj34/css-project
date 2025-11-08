@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BookNest — Online Library Shelf UI</title>
+    <style>
+      /* Palette: warm woody tones */
+      :root {
+        --wood-900: #4a2f1b; /* deep brown */
+        --wood-700: #7a4f34; /* medium brown */
+        --wood-500: #b07a4f; /* light brown */
+        --cream: #f6efe6; /* background cream */
+        --beige: #efdfc7; /* card beige */
+        --accent: #8aa29e; /* subtle teal accent */
+        --muted: #6b5b50; /* muted text */
+        --glass: rgba(255, 255, 255, 0.6);
+      } /* Basic reset */
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        width: 100%;
+      }
+      body {
+        margin: 0;
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial;
+        background: linear-gradient(180deg, var(--cream), #fbf7f3 200px);
+        color: var(--wood-900);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        line-height: 1.45;
+      } /* Layout */
+      .app {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        gap: 24px;
+        width: 100vw;
+      } /* Sidebar */
+      nav.sidebar {
+        background: linear-gradient(180deg, var(--wood-700), var(--wood-500));
+        color: var(--cream);
+        padding: 22px;
+        box-shadow: 0 8px 18px rgba(74, 47, 27, 0.12);
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand .logo {
+        width: 48px;
+        height: 48px;
+        border-radius: 8px;
+        background: var(--cream);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--wood-700);
+        font-weight: 700;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+      }
+      .brand h1 {
+        font-size: 1.05rem;
+        margin: 0;
+      }
+      .sidebar .nav-list {
+        list-style: none;
+        padding: 0;
+        margin: 6px 0 0 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .sidebar a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        border-radius: 10px;
+        text-decoration: none;
+        color: var(--cream);
+        font-weight: 600;
+      }
+      .sidebar a:hover,
+      .sidebar a:focus {
+        background: rgba(255, 255, 255, 0.06);
+        outline: 2px solid rgba(255, 255, 255, 0.06);
+      }
+      .sidebar .category-badge {
+        font-size: 0.8rem;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+      } /* Main area */
+      main {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        width: 1100px;
+      } /* Hero Banner */
+      .hero {
+        background: linear-gradient(
+          90deg,
+          rgba(186, 142, 92, 0.12),
+          rgba(138, 162, 158, 0.06)
+        );
+        border-radius: 16px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        box-shadow: 0 6px 18px rgba(74, 47, 27, 0.06);
+      }
+      .hero .welcome {
+        flex: 1;
+      }
+      .hero h2 {
+        margin: 0 0 8px 0;
+        color: var(--wood-900);
+      }
+      .hero p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .current-reads {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      } /* Book cover placeholders in hero */
+      .current-reads .cover {
+        width: 64px;
+        height: 92px;
+        border-radius: 6px;
+        background: linear-gradient(180deg, var(--beige), #f4e9dc);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 8px;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.06);
+        position: relative;
+        overflow: hidden;
+      }
+      .current-reads .cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 4px;
+      } /* Grid Section */
+      .books-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+      article.book-card {
+        background: var(--beige);
+        border-radius: 12px;
+        padding: 12px;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        box-shadow: 0 8px 18px rgba(74, 47, 27, 0.06);
+        min-height: 120px;
+        position: relative;
+        overflow: visible;
+      }
+      .book-card .thumb {
+        width: 96px;
+        height: 130px;
+        border-radius: 6px;
+        background: linear-gradient(180deg, #fff, #f7efe6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 6px solid rgba(74, 47, 27, 0.04);
+        box-shadow: inset 0 -6px 14px rgba(0, 0, 0, 0.02);
+      }
+      .book-card .thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 4px;
+      }
+      .book-card h3 {
+        margin: 0 0 6px 0;
+        font-size: 1rem;
+        color: var(--wood-900);
+      }
+      .book-card p.author {
+        margin: 0;
+        font-size: 0.86rem;
+        color: var(--muted);
+      }
+      .book-card .meta {
+        margin-top: 8px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      } /* Genre Tag */
+      .tag {
+        font-size: 0.75rem;
+        padding: 6px 8px;
+        border-radius: 999px;
+        background: rgba(74, 47, 27, 0.06);
+        color: var(--wood-900);
+        font-weight: 600;
+      } /* Star rating (pure CSS) */
+      .stars {
+        --rating: 4.3; /* default—can be overridden with style="--rating:4.7" */
+        font-size: 0.9rem;
+        display: inline-block;
+        line-height: 1;
+        position: relative;
+        padding-left: 3px;
+      }
+      .stars::before {
+        content: "★★★★★";
+        letter-spacing: 4px;
+        background: linear-gradient(
+          90deg,
+          #f6b26b 0%,
+          #f6b26b calc(var(--rating) / 5 * 100%),
+          rgba(255, 255, 255, 0) calc(var(--rating) / 5 * 100%)
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        display: inline-block;
+      }
+      .stars::after {
+        /* outline */
+        content: "★★★★★";
+        color: rgba(0, 0, 0, 0.08);
+        position: absolute;
+        left: 0;
+        top: 0;
+        pointer-events: none;
+        letter-spacing: 4px;
+      } /* Hover popup for rating/review */
+      .book-card .popup {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: var(--cream);
+        padding: 10px;
+        border-radius: 10px;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+        display: none;
+        width: 220px;
+        font-size: 0.9rem;
+        color: var(--wood-900);
+      }
+      .book-card:focus-within .popup,
+      .book-card:hover .popup {
+        display: block;
+      } /* Recommended Reads horizontal */
+      .recommended {
+        background: linear-gradient(
+          180deg,
+          rgba(186, 142, 92, 0.03),
+          rgba(138, 162, 158, 0.02)
+        );
+        padding: 14px;
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .rec-list {
+        display: flex;
+        gap: 12px;
+        overflow-x: scroll;
+        padding-bottom: 6px;
+      }
+      .rec-item {
+        min-width: 140px;
+        border-radius: 10px;
+        padding: 10px;
+        background: var(--beige);
+        box-shadow: 0 6px 14px rgba(74, 47, 27, 0.04);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      } /* Accessibility focus */
+      a:focus,
+      button:focus,
+      .book-card:focus {
+        outline: 3px solid rgba(138, 162, 158, 0.18);
+        outline-offset: 2px;
+      } /* Responsive */
+      @media (max-width: 980px) {
+        .app {
+          grid-template-columns: 1fr;
+          padding: 18px;
+        }
+        .books-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        nav.sidebar {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          padding: 12px;
+        }
+        .sidebar .nav-list {
+          flex-direction: row;
+        }
+        .brand h1 {
+          display: none;
+        }
+      }
+      @media (max-width: 640px) {
+        .books-grid {
+          grid-template-columns: 1fr;
+        }
+        .book-card {
+          flex-direction: row;
+          gap: 12px;
+        }
+        .hero {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .current-reads {
+          gap: 8px;
+        }
+      } /* Small visual tweaks */
+      .muted {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      class="app"
+      role="application"
+      aria-label="BookNest online library shelf"
+    >
+      <nav class="sidebar" aria-label="Primary">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">BN</div>
+          <h1>BookNest</h1>
+        </div>
+        <ul class="nav-list" role="list">
+          <li>
+            <a href="#fiction"
+              >📖 <span class="category-badge">Fiction</span></a
+            >
+          </li>
+          <li>
+            <a href="#nonfiction"
+              >📚 <span class="category-badge">Non-Fiction</span></a
+            >
+          </li>
+          <li>
+            <a href="#selfhelp"
+              >💡 <span class="category-badge">Self-Help</span></a
+            >
+          </li>
+          <li>
+            <a href="#tech">🖥️ <span class="category-badge">Tech</span></a>
+          </li>
+          <li>
+            <a href="#history"
+              >🏺 <span class="category-badge">History</span></a
+            >
+          </li>
+        </ul>
+        <div class="muted">Use keyboard: <kbd>Tab</kbd> to explore</div>
+      </nav>
+      <main>
+        <section class="hero" aria-labelledby="hero-heading">
+          <div class="welcome">
+            <h2 id="hero-heading">Welcome to your shelf</h2>
+            <p class="muted">
+              Discover books by category, keep track of what you're reading, and
+              find recommended reads.
+            </p>
+          </div>
+          <div class="current-reads" aria-label="Current reads">
+            <div
+              class="cover"
+              role="img"
+              aria-label="Cover: The Silent Patient"
+            >
+              <img
+                src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='300'><rect width='100%' height='100%' fill='%23F4E9DC'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%234a2f1b' font-size='18'>Cover</text></svg>"
+                alt="Placeholder cover for The Silent Patient"
+              />
+            </div>
+            <div class="cover" role="img" aria-label="Cover: Clean Code">
+              <img
+                src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='300'><rect width='100%' height='100%' fill='%23F4E9DC'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%234a2f1b' font-size='18'>Cover</text></svg>"
+                alt="Placeholder cover for Clean Code"
+              />
+            </div>
+            <div class="cover" role="img" aria-label="Cover: Atomic Habits">
+              <img
+                src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='300'><rect width='100%' height='100%' fill='%23F4E9DC'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%234a2f1b' font-size='18'>Cover</text></svg>"
+                alt="Placeholder cover for Atomic Habits"
+              />
+            </div>
+          </div>
+        </section>
+        <section aria-labelledby="books-heading">
+          <header
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+            "
+          >
+            <h2 id="books-heading">Bookshelf</h2>
+            <p class="muted">
+              Shelves are organized by category and popularity
+            </p>
+          </header>
+          <div class="books-grid" role="list">
+            <!-- Book Card 1 -->
+            <article
+              class="book-card"
+              tabindex="0"
+              role="listitem"
+              aria-labelledby="b1-title"
+            >
+              <div class="thumb" aria-hidden="true">
+                <img
+                  src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='300'><rect width='100%' height='100%' fill='%23fff'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%234a2f1b' font-size='18'>Book</text></svg>"
+                  alt="Placeholder cover for The Silent Patient"
+                />
+              </div>
+              <div>
+                <h3 id="b1-title">The Silent Patient</h3>
+                <p class="author">by Alex Michaelides</p>
+                <div class="meta">
+                  <span class="tag">Fiction</span>
+                  <span
+                    class="stars"
+                    style="--rating: 4.5"
+                    aria-label="4.5 out of 5 stars"
+                    >★★★★★</span
+                  >
+                </div>
+              </div>
+              <div class="popup" role="region" aria-label="Rating and review">
+                <strong>Rating:</strong> 4.5/5<br />
+                <em
+                  >"A gripping psychological thriller that keeps you
+                  guessing."</em
+                >
+              </div>
+            </article>
+            <!-- Book Card 2 -->
+            <article
+              class="book-card"
+              tabindex="0"
+              role="listitem"
+              aria-labelledby="b2-title"
+            >
+              <div class="thumb" aria-hidden="true">
+                <img
+                  src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='300'><rect width='100%' height='100%' fill='%23fff'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%234a2f1b' font-size='18'>Book</text></svg>"
+                  alt="Placeholder cover for Clean Code"
+                />
+              </div>
+              <div>
+                <h3 id="b2-title">Clean Code</h3>
+                <p class="author">by Robert C. Martin</p>
+                <div class="meta">
+                  <span class="tag">Tech</span>
+                  <span
+                    class="stars"
+                    style="--rating: 4.8"
+                    aria-label="4.8 out of 5 stars"
+                    >★★★★★</span
+                  >
+                </div>
+              </div>
+              <div class="popup" role="region" aria-label="Rating and review">
+                <strong>Rating:</strong> 4.8/5<br />
+                <em
+                  >"A must-read for developers who want to write cleaner,
+                  maintainable code."</em
+                >
+              </div>
+            </article>
+            <!-- Book Card 3 -->
+            <article
+              class="book-card"
+              tabindex="0"
+              role="listitem"
+              aria-labelledby="b3-title"
+            >
+              <div class="thumb" aria-hidden="true">
+                <img
+                  src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='300'><rect width='100%' height='100%' fill='%23fff'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%234a2f1b' font-size='18'>Book</text></svg>"
+                  alt="Placeholder cover for Atomic Habits"
+                />
+              </div>
+              <div>
+                <h3 id="b3-title">Atomic Habits</h3>
+                <p class="author">by James Clear</p>
+                <div class="meta">
+                  <span class="tag">Self-Help</span>
+                  <span
+                    class="stars"
+                    style="--rating: 4.6"
+                    aria-label="4.6 out of 5 stars"
+                    >★★★★★</span
+                  >
+                </div>
+              </div>
+              <div class="popup" role="region" aria-label="Rating and review">
+                <strong>Rating:</strong> 4.6/5<br />
+                <em
+                  >"Practical strategies to build better habits and
+                  systems."</em
+                >
+              </div>
+            </article>
+            <!-- Book Card 4 -->
+            <article
+              class="book-card"
+              tabindex="0"
+              role="listitem"
+              aria-labelledby="b4-title"
+            >
+              <div class="thumb" aria-hidden="true">
+                <img
+                  src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='300'><rect width='100%' height='100%' fill='%23fff'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%234a2f1b' font-size='18'>Book</text></svg>"
+                  alt="Placeholder cover for Sapiens"
+                />
+              </div>
+              <div>
+                <h3 id="b4-title">Sapiens</h3>
+                <p class="author">by Yuval Noah Harari</p>
+                <div class="meta">
+                  <span class="tag">History</span>
+                  <span
+                    class="stars"
+                    style="--rating: 4.4"
+                    aria-label="4.4 out of 5 stars"
+                    >★★★★★</span
+                  >
+                </div>
+              </div>
+              <div class="popup" role="region" aria-label="Rating and review">
+                <strong>Rating:</strong> 4.4/5<br />
+                <em>"A broad, thought-provoking history of humankind."</em>
+              </div>
+            </article>
+            <!-- Book Card 5 -->
+            <article
+              class="book-card"
+              tabindex="0"
+              role="listitem"
+              aria-labelledby="b5-title"
+            >
+              <div class="thumb" aria-hidden="true">
+                <img
+                  src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='300'><rect width='100%' height='100%' fill='%23fff'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%234a2f1b' font-size='18'>Book</text></svg>"
+                  alt="Placeholder cover for The Pragmatic Programmer"
+                />
+              </div>
+              <div>
+                <h3 id="b5-title">The Pragmatic Programmer</h3>
+                <p class="author">by Andrew Hunt &amp; David Thomas</p>
+                <div class="meta">
+                  <span class="tag">Tech</span>
+                  <span
+                    class="stars"
+                    style="--rating: 4.7"
+                    aria-label="4.7 out of 5 stars"
+                    >★★★★★</span
+                  >
+                </div>
+              </div>
+              <div class="popup" role="region" aria-label="Rating and review">
+                <strong>Rating:</strong> 4.7/5<br />
+                <em>"Timeless advice for pragmatic software development."</em>
+              </div>
+            </article>
+            <!-- Book Card 6 -->
+            <article
+              class="book-card"
+              tabindex="0"
+              role="listitem"
+              aria-labelledby="b6-title"
+            >
+              <div class="thumb" aria-hidden="true">
+                <img
+                  src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='300'><rect width='100%' height='100%' fill='%23fff'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%234a2f1b' font-size='18'>Book</text></svg>"
+                  alt="Placeholder cover for Educated"
+                />
+              </div>
+              <div>
+                <h3 id="b6-title">Educated</h3>
+                <p class="author">by Tara Westover</p>
+                <div class="meta">
+                  <span class="tag">Non-Fiction</span>
+                  <span
+                    class="stars"
+                    style="--rating: 4.3"
+                    aria-label="4.3 out of 5 stars"
+                    >★★★★★</span
+                  >
+                </div>
+              </div>
+              <div class="popup" role="region" aria-label="Rating and review">
+                <strong>Rating:</strong> 4.3/5<br />
+                <em>"A powerful memoir about education and resilience."</em>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="recommended" aria-labelledby="rec-heading">
+          <h3 id="rec-heading">Recommended Reads</h3>
+          <div
+            class="rec-list"
+            role="list"
+            aria-label="Recommended books horizontally scrollable"
+          >
+            <div class="rec-item" role="listitem">
+              <strong>The Alchemist</strong>
+              <span class="muted">by Paulo Coelho</span>
+            </div>
+            <div class="rec-item" role="listitem">
+              <strong>Deep Work</strong>
+              <span class="muted">by Cal Newport</span>
+            </div>
+            <div class="rec-item" role="listitem">
+              <strong>Hooked</strong> <span class="muted">by Nir Eyal</span>
+            </div>
+            <div class="rec-item" role="listitem">
+              <strong>Thinking, Fast and Slow</strong>
+              <span class="muted">by Daniel Kahneman</span>
+            </div>
+            <div class="rec-item" role="listitem">
+              <strong>Design of Everyday Things</strong>
+              <span class="muted">by Don Norman</span>
+            </div>
+            <div class="rec-item" role="listitem">
+              <strong>Design of Everyday Things</strong>
+              <span class="muted">by Don Norman</span>
+            </div>
+            <div class="rec-item" role="listitem">
+              <strong>Design of Everyday Things</strong>
+              <span class="muted">by Don Norman</span>
+            </div>
+            <div class="rec-item" role="listitem">
+              <strong>Design of Everyday Things</strong>
+              <span class="muted">by Don Norman</span>
+            </div>
+            <div class="rec-item" role="listitem">
+              <strong>Design of Everyday Things</strong>
+              <span class="muted">by Don Norman</span>
+            </div>
+            <div class="rec-item" role="listitem">
+              <strong>Design of Everyday Things</strong>
+              <span class="muted">by Don Norman</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <!-- Note: No JS is used — hover and focus interactions are CSS-driven for accessibility -->
+  </body>
+</html>
